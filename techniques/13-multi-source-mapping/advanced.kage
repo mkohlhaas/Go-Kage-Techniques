@@ -1,0 +1,12 @@
+//kage:unit pixels
+package main
+
+func Fragment(dstPos vec4, src0Pos vec2, color vec4) vec4 {
+	sprite := imageSrc0UnsafeAt(src0Pos)
+	screenUV := (dstPos.xy - imageDstOrigin()) / imageDstSize()
+	lightMapPos := imageSrc1Origin() + screenUV*imageSrc1Size()
+
+	// Un-premultiply light tint or use RGB directly as multiplicative illumination
+	light := imageSrc1UnsafeAt(lightMapPos).rgb
+	return vec4(sprite.rgb*light, sprite.a) * color
+}

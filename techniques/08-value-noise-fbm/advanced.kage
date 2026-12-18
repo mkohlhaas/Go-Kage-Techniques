@@ -1,0 +1,33 @@
+//kage:unit pixels
+package main
+
+var Time float
+
+func hash(p vec2) float { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453) }
+
+func noise(p vec2) float {
+	i, f := floor(p), fract(p)
+	u := f * f * (3.0 - 2.0*f)
+	return mix(mix(hash(i), hash(i+vec2(1, 0)), u.x),
+		mix(hash(i+vec2(0, 1)), hash(i+vec2(1, 1)), u.x), u.y)
+}
+
+func fbm(p vec2) float {
+	val, amp := 0.0, 0.5
+	for i := 0; i < 4; i++ {
+		val += amp * noise(p)
+		p *= 2.03
+		amp *= 0.5
+	}
+	return val
+}
+
+func Fragment(dstPos vec4, src0Pos vec2, color vec4) vec4 {
+	p := (dstPos.xy - imageDstOrigin()) * 0.012
+	q := vec2(fbm(p+Time*0.15), fbm(p+vec2(5.2, 1.3)-Time*0.1))
+	r := fbm(p + 3.5*q)
+
+	col := mix(vec3(0.08, 0.12, 0.25), vec3(0.15, 0.65, 0.85), r)
+	col = mix(col, vec3(0.95, 0.9, 0.75), smoothstep(0.55, 0.85, r))
+	return vec4(col, 1.0) * color
+}

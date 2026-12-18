@@ -1,0 +1,10 @@
+//kage:unit pixels
+package main
+
+func Fragment(dstPos vec4, src0Pos vec2, color vec4) vec4 {
+	base := imageSrc0UnsafeAt(src0Pos)
+	uv := (src0Pos - imageSrc0Origin()) / imageSrc0Size()
+	maskPos := imageSrc1Origin() + uv*imageSrc1Size()
+	maskAlpha := imageSrc1UnsafeAt(maskPos).a
+	return base * maskAlpha * color
+}

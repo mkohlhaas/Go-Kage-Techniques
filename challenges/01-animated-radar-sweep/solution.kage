@@ -1,0 +1,32 @@
+//kage:unit pixels
+package main
+
+var Time float
+
+// Challenge 1: Animated Radar Sweep
+// Solution: aspect-corrected UVs + polar coords + SDF rings/mask + fading sweep trail.
+
+func Fragment(dstPos vec4, src0Pos vec2, color vec4) vec4 {
+	size := imageDstSize()
+	uv := ((dstPos.xy - imageDstOrigin())*2.0 - size) / size.y
+
+	r := length(uv)
+	angle := atan2(uv.y, uv.x)
+	tau := 6.2831853
+
+	// Rotating sawtooth trail (1.0 right at the beam, fading behind it).
+	sweep := fract((angle + Time*2.0) / tau)
+	beam := pow(sweep, 6.0)
+
+	// Concentric range rings + crosshairs.
+	rings := 1.0 - smoothstep(0.008, 0.02, abs(fract(r*3.0+0.5)-0.5)/3.0)
+	crosshair := 1.0 - smoothstep(0.006, 0.015, min(abs(uv.x), abs(uv.y)))
+
+	// Outer radar dish mask & border.
+	dishMask := 1.0 - smoothstep(0.92, 0.94, r)
+	rim := 1.0 - smoothstep(0.01, 0.025, abs(r-0.92))
+
+	intensity := (beam*0.75 + rings*0.35 + crosshair*0.25 + rim) * dishMask
+	col := vec3(0.1, 0.95, 0.35) * intensity
+	return vec4(col, dishMask) * color
+}

@@ -1,0 +1,8 @@
+//kage:unit pixels
+package main
+
+func Fragment(dstPos vec4, src0Pos vec2, color vec4) vec4 {
+	uv := (dstPos.xy - imageDstOrigin()) / imageDstSize()
+	cell := fract(uv * 6.0)
+	return vec4(cell.x, cell.y, 0.3, 1.0) * color
+}

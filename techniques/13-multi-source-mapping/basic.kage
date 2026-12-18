@@ -1,0 +1,8 @@
+//kage:unit pixels
+package main
+
+func Fragment(dstPos vec4, src0Pos vec2, color vec4) vec4 {
+	base := imageSrc0UnsafeAt(src0Pos)
+	overlay := imageSrc1UnsafeAtFromSrc0Pos(src0Pos)
+	return base * overlay * color
+}

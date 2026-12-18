@@ -1,0 +1,12 @@
+//kage:unit pixels
+package main
+
+var Direction vec2 // Set to (1,0) for horizontal pass, (0,1) for vertical pass
+
+func Fragment(dstPos vec4, src0Pos vec2, color vec4) vec4 {
+	sum := vec4(0.0)
+	for i := -2; i <= 2; i++ {
+		sum += imageSrc0At(src0Pos + Direction*float(i))
+	}
+	return (sum / 5.0) * color
+}

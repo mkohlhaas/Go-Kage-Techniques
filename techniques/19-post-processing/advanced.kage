@@ -1,0 +1,29 @@
+//kage:unit pixels
+package main
+
+var Time float
+
+func Fragment(dstPos vec4, src0Pos vec2, color vec4) vec4 {
+	dstOrigin := imageDstOrigin()
+	dstSize := imageDstSize()
+	uv := (dstPos.xy - dstOrigin) / dstSize
+
+	// Barrel distortion around center (0,0)
+	centered := uv*2.0 - 1.0
+	r2 := dot(centered, centered)
+	warped := centered * (1.0 + 0.12*r2)
+	crtUV := warped*0.5 + 0.5
+
+	if crtUV.x < 0.0 || crtUV.x > 1.0 || crtUV.y < 0.0 || crtUV.y > 1.0 {
+		return vec4(0.0, 0.0, 0.0, 1.0) * color
+	}
+
+	samplePos := imageSrc0Origin() + crtUV*imageSrc0Size()
+	r := imageSrc0At(samplePos + vec2(1.5, 0.0)).r
+	g := imageSrc0At(samplePos).g
+	b := imageSrc0At(samplePos - vec2(1.5, 0.0)).b
+
+	scanline := 0.88 + 0.12*sin(crtUV.y*dstSize.y*3.14159)
+	vig := 1.0 - smoothstep(0.55, 1.35, length(warped))
+	return vec4(vec3(r, g, b)*scanline*vig, 1.0) * color
+}

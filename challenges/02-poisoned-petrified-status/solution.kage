@@ -1,0 +1,36 @@
+//kage:unit pixels
+package main
+
+var Time float
+
+// Challenge 2: Poisoned / Petrified Status Effect
+// Solution: un-premultiply, desaturate/tint, 4-neighbor outline + inner rim glow.
+
+func Fragment(dstPos vec4, src0Pos vec2, color vec4) vec4 {
+	clr := imageSrc0At(src0Pos)
+
+	// Sample 4 neighbors safely inside the atlas.
+	nAlpha := imageSrc0At(src0Pos+vec2(1, 0)).a +
+		imageSrc0At(src0Pos+vec2(-1, 0)).a +
+		imageSrc0At(src0Pos+vec2(0, 1)).a +
+		imageSrc0At(src0Pos+vec2(0, -1)).a
+
+	// Outer outline where current pixel is transparent but a neighbor is opaque.
+	if clr.a <= 0.05 {
+		outer := step(0.1, nAlpha)
+		pulse := 0.7 + 0.3*sin(Time*4.0)
+		outlineCol := vec3(0.2, 0.95, 0.3) * pulse * outer
+		return vec4(outlineCol, outer) * color
+	}
+
+	// Inner edge where current pixel is opaque but at least one neighbor is transparent.
+	innerEdge := 1.0 - step(3.9, nAlpha)
+
+	straight := clr.rgb / clr.a
+	lum := dot(straight, vec3(0.299, 0.587, 0.114))
+	stone := vec3(lum) * vec3(0.55, 0.68, 0.52) // Mossy stone tint
+
+	pulse := 0.6 + 0.4*sin(Time*4.0)
+	finalRGB := mix(stone, vec3(0.3, 1.0, 0.4), innerEdge*0.65*pulse)
+	return vec4(finalRGB*clr.a, clr.a) * color
+}

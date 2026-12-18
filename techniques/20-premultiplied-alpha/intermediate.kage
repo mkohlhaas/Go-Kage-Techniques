@@ -1,0 +1,14 @@
+//kage:unit pixels
+package main
+
+var FlashAmount float // 0.0 = normal, 1.0 = solid white flash
+
+func Fragment(dstPos vec4, src0Pos vec2, color vec4) vec4 {
+	clr := imageSrc0UnsafeAt(src0Pos)
+	if clr.a == 0.0 {
+		return vec4(0.0)
+	}
+	straight := clr.rgb / clr.a
+	flashed := mix(straight, vec3(1.0), FlashAmount)
+	return vec4(flashed*clr.a, clr.a) * color
+}

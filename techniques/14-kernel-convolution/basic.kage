@@ -1,0 +1,15 @@
+//kage:unit pixels
+package main
+
+func Fragment(dstPos vec4, src0Pos vec2, color vec4) vec4 {
+	clr := imageSrc0At(src0Pos)
+	if clr.a > 0.1 {
+		return clr * color
+	}
+	a := imageSrc0At(src0Pos+vec2(1, 0)).a +
+		imageSrc0At(src0Pos+vec2(-1, 0)).a +
+		imageSrc0At(src0Pos+vec2(0, 1)).a +
+		imageSrc0At(src0Pos+vec2(0, -1)).a
+	outline := step(0.1, a)
+	return vec4(1.0, 0.9, 0.2, 1.0) * outline * color
+}

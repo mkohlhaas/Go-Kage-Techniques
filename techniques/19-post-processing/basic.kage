@@ -1,0 +1,10 @@
+//kage:unit pixels
+package main
+
+func Fragment(dstPos vec4, src0Pos vec2, color vec4) vec4 {
+	clr := imageSrc0UnsafeAt(src0Pos)
+	uv := (dstPos.xy - imageDstOrigin()) / imageDstSize()
+	dist := length(uv - 0.5)
+	vig := 1.0 - smoothstep(0.35, 0.85, dist)
+	return vec4(clr.rgb*vig, clr.a) * color
+}

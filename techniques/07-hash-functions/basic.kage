@@ -1,0 +1,13 @@
+//kage:unit pixels
+package main
+
+func hash21(p vec2) float {
+	p = fract(p * vec2(123.34, 456.21))
+	p += dot(p, p+45.32)
+	return fract(p.x * p.y)
+}
+
+func Fragment(dstPos vec4, src0Pos vec2, color vec4) vec4 {
+	n := hash21(floor(dstPos.xy))
+	return vec4(vec3(n), 1.0) * color
+}

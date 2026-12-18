@@ -1,0 +1,16 @@
+//kage:unit pixels
+package main
+
+var PaletteRow float // Integer row index: 0.0, 1.0, 2.0...
+
+func Fragment(dstPos vec4, src0Pos vec2, color vec4) vec4 {
+	clr := imageSrc0UnsafeAt(src0Pos)
+	if clr.a == 0.0 {
+		return vec4(0.0)
+	}
+	// Assumes source sprite stores palette index in the Red channel
+	index := (clr.r / clr.a) * imageSrc1Size().x
+	lutPos := imageSrc1Origin() + vec2(index, PaletteRow+0.5)
+	swapped := imageSrc1UnsafeAt(lutPos)
+	return vec4(swapped.rgb*clr.a, clr.a) * color
+}

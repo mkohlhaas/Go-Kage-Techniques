@@ -1,0 +1,62 @@
+//kage:unit pixels
+package main
+
+var Time float
+
+// Challenge 3: Magic Portal / Forcefield Shield
+// Solution: FBM-warped UVs -> Voronoi cells -> cosine palette, masked by radial SDF.
+
+func hash2(p vec2) vec2 {
+	return fract(sin(vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)))) * 43758.5453)
+}
+
+func noise(p vec2) float {
+	i, f := floor(p), fract(p)
+	u := f * f * (3.0 - 2.0*f)
+	return mix(mix(fract(sin(dot(i, vec2(127.1, 311.7)))*43758.5453),
+		fract(sin(dot(i+vec2(1, 0), vec2(127.1, 311.7)))*43758.5453), u.x),
+		mix(fract(sin(dot(i+vec2(0, 1), vec2(127.1, 311.7)))*43758.5453),
+			fract(sin(dot(i+vec2(1, 1), vec2(127.1, 311.7)))*43758.5453), u.x), u.y)
+}
+
+func fbm(p vec2) float {
+	v, a := 0.0, 0.5
+	for i := 0; i < 4; i++ {
+		v += a * noise(p)
+		p *= 2.02
+		a *= 0.5
+	}
+	return v
+}
+
+func palette(t float) vec3 {
+	return vec3(0.5) + vec3(0.5)*cos(6.2831853*(vec3(1.0)*t+vec3(0.0, 0.15, 0.45)))
+}
+
+func Fragment(dstPos vec4, src0Pos vec2, color vec4) vec4 {
+	size := imageDstSize()
+	uv := ((dstPos.xy - imageDstOrigin())*2.0 - size) / size.y
+	r := length(uv)
+
+	// Warp coordinates with swirling FBM noise.
+	warp := vec2(fbm(uv*3.0+Time*0.6), fbm(uv*3.0+vec2(5.2, 1.3)-Time*0.5)) - 0.5
+	gridUV := (uv + warp*0.35) * 4.5
+
+	n, f := floor(gridUV), fract(gridUV)
+	minDist := 1.0
+	for y := -1; y <= 1; y++ {
+		for x := -1; x <= 1; x++ {
+			neighbor := vec2(float(x), float(y))
+			pt := 0.5 + 0.4*sin(Time*1.5+6.2831*hash2(n+neighbor))
+			minDist = min(minDist, length(neighbor+pt-f))
+		}
+	}
+
+	shieldMask := 1.0 - smoothstep(0.75, 0.92, r)
+	rimGlow := smoothstep(0.55, 0.88, r) * shieldMask
+	cellEdge := smoothstep(0.35, 0.75, minDist)
+
+	energy := clamp(cellEdge*0.7+rimGlow*0.9, 0.0, 1.0) * shieldMask
+	col := palette(minDist*0.8 + r*0.5 - Time*0.3)
+	return vec4(col*energy*1.3, energy) * color
+}

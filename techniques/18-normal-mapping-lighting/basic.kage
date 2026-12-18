@@ -1,0 +1,11 @@
+//kage:unit pixels
+package main
+
+func Fragment(dstPos vec4, src0Pos vec2, color vec4) vec4 {
+	albedo := imageSrc0UnsafeAt(src0Pos)
+	nMap := imageSrc1UnsafeAtFromSrc0Pos(src0Pos).rgb*2.0 - 1.0
+	lightDir := normalize(vec3(-0.6, -0.7, 0.8))
+
+	diff := max(dot(normalize(nMap), lightDir), 0.15)
+	return vec4(albedo.rgb*diff, albedo.a) * color
+}

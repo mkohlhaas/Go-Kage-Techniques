@@ -1,0 +1,20 @@
+//kage:unit pixels
+package main
+
+var Time float
+
+func Fragment(dstPos vec4, src0Pos vec2, color vec4) vec4 {
+	origin := imageSrc0Origin()
+	size := imageSrc0Size()
+	center := origin + size*0.5
+	p := src0Pos - center
+
+	maxRadius := min(size.x, size.y) * 0.5
+	dist := length(p)
+	factor := max(0.0, 1.0-dist/maxRadius)
+	angle := factor * factor * 4.0 * sin(Time*1.5)
+
+	c, s := cos(angle), sin(angle)
+	swirled := mat2(c, -s, s, c) * p
+	return imageSrc0At(swirled+center) * color
+}

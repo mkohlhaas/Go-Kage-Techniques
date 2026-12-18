@@ -1,0 +1,17 @@
+//kage:unit pixels
+package main
+
+var Progress float // 0.0 = intact, 1.0 = fully dissolved
+
+func Fragment(dstPos vec4, src0Pos vec2, color vec4) vec4 {
+	clr := imageSrc0UnsafeAt(src0Pos)
+	uv := (src0Pos - imageSrc0Origin()) / imageSrc0Size()
+	n := imageSrc1UnsafeAt(imageSrc1Origin() + uv*imageSrc1Size()).r
+
+	if n < Progress {
+		discard()
+	}
+	edge := 1.0 - smoothstep(Progress, Progress+0.07, n)
+	ember := vec4(1.0, 0.45, 0.05, 1.0) * clr.a
+	return mix(clr, ember, edge) * color
+}

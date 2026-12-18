@@ -1,0 +1,16 @@
+//kage:unit pixels
+package main
+
+var Time float
+
+// Challenge 1: Animated Radar Sweep
+// Goal: glowing green radar with a rotating scanner beam, fading trail, and range rings.
+// Hints:
+// - Center UVs to -1..1, convert to polar with length()/atan2().
+// - Use fract((angle - Time) / 6.2831853) for a trailing sweep.
+// - Use SDF rings + circle mask, then premultiply alpha (rgb * alpha).
+
+func Fragment(dstPos vec4, src0Pos vec2, color vec4) vec4 {
+	// TODO: implement
+	return vec4(0, 0, 0, 1)
+}

@@ -1,0 +1,23 @@
+//kage:unit pixels
+package main
+
+var Health float      // Current health (0.0 to 1.0)
+var TrailHealth float // Delayed damage indicator (0.0 to 1.0)
+
+func Fragment(dstPos vec4, src0Pos vec2, color vec4) vec4 {
+	uv := (dstPos.xy - imageDstOrigin()) / imageDstSize()
+	// Slight slant for dynamic UI look
+	x := uv.x + (uv.y-0.5)*0.08
+
+	hpMask := 1.0 - step(Health, x)
+	trailMask := 1.0 - step(TrailHealth, x)
+
+	hpCol := mix(vec3(0.9, 0.2, 0.2), vec3(0.2, 0.85, 0.35), smoothstep(0.2, 0.5, Health))
+	col := vec3(0.12, 0.12, 0.16)
+	col = mix(col, vec3(0.95, 0.8, 0.2), trailMask)
+	col = mix(col, hpCol, hpMask)
+
+	// Subtle top highlight sheen
+	col += 0.12 * smoothstep(0.6, 0.1, uv.y) * max(hpMask, trailMask)
+	return vec4(col, 1.0) * color
+}

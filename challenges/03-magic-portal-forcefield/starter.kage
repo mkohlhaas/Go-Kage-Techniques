@@ -1,0 +1,16 @@
+//kage:unit pixels
+package main
+
+var Time float
+
+// Challenge 3: Magic Portal / Forcefield Shield
+// Goal: procedural circular shield with swirling FBM turbulence, Voronoi cells, bright edge.
+// Hints:
+// - Warp UVs with FBM before Voronoi lookup.
+// - Drive a cosine palette with voronoi distance + fbm + Time.
+// - Mask with a radial SDF falloff.
+
+func Fragment(dstPos vec4, src0Pos vec2, color vec4) vec4 {
+	// TODO: implement
+	return vec4(0, 0, 0, 1)
+}

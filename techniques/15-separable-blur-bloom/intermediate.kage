@@ -1,0 +1,20 @@
+//kage:unit pixels
+package main
+
+var Direction vec2 // (1,0) on Pass 1, (0,1) on Pass 2
+
+func Fragment(dstPos vec4, src0Pos vec2, color vec4) vec4 {
+	// Symmetric 9-tap Gaussian weights
+	w0 := 0.227027
+	w1 := 0.1945946
+	w2 := 0.1216216
+	w3 := 0.054054
+	w4 := 0.016216
+
+	sum := imageSrc0At(src0Pos) * w0
+	sum += (imageSrc0At(src0Pos+Direction*1.0) + imageSrc0At(src0Pos-Direction*1.0)) * w1
+	sum += (imageSrc0At(src0Pos+Direction*2.0) + imageSrc0At(src0Pos-Direction*2.0)) * w2
+	sum += (imageSrc0At(src0Pos+Direction*3.0) + imageSrc0At(src0Pos-Direction*3.0)) * w3
+	sum += (imageSrc0At(src0Pos+Direction*4.0) + imageSrc0At(src0Pos-Direction*4.0)) * w4
+	return sum * color
+}

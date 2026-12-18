@@ -1,0 +1,26 @@
+//kage:unit pixels
+package main
+
+func lum(p vec2) float {
+	c := imageSrc0At(p).rgb
+	return dot(c, vec3(0.299, 0.587, 0.114))
+}
+
+func Fragment(dstPos vec4, src0Pos vec2, color vec4) vec4 {
+	tl := lum(src0Pos + vec2(-1, -1))
+	t  := lum(src0Pos + vec2(0, -1))
+	tr := lum(src0Pos + vec2(1, -1))
+	l  := lum(src0Pos + vec2(-1, 0))
+	r  := lum(src0Pos + vec2(1, 0))
+	bl := lum(src0Pos + vec2(-1, 1))
+	b  := lum(src0Pos + vec2(0, 1))
+	br := lum(src0Pos + vec2(1, 1))
+
+	gx := -tl - 2.0*l - bl + tr + 2.0*r + br
+	gy := -tl - 2.0*t - tr + bl + 2.0*b + br
+	edge := clamp(length(vec2(gx, gy))*2.0, 0.0, 1.0)
+
+	orig := imageSrc0At(src0Pos)
+	col := mix(orig.rgb*0.2, vec3(0.1, 0.95, 0.6), edge) * orig.a
+	return vec4(col, orig.a) * color
+}

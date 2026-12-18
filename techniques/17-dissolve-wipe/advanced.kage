@@ -1,0 +1,27 @@
+//kage:unit pixels
+package main
+
+var Progress float // 0.0 to 1.3
+
+func Fragment(dstPos vec4, src0Pos vec2, color vec4) vec4 {
+	clr := imageSrc0UnsafeAt(src0Pos)
+	if clr.a == 0.0 {
+		return vec4(0.0)
+	}
+	uv := (src0Pos - imageSrc0Origin()) / imageSrc0Size()
+	n := imageSrc1UnsafeAt(imageSrc1Origin() + uv*imageSrc1Size()).r
+
+	// Combine bottom-to-top gradient (1.0 - uv.y) with noise turbulence
+	burnField := (1.0-uv.y)*0.7 + n*0.3
+	if burnField < Progress {
+		discard()
+	}
+
+	dist := burnField - Progress
+	charMask := 1.0 - smoothstep(0.04, 0.12, dist)
+	fireMask := 1.0 - smoothstep(0.0, 0.05, dist)
+
+	col := mix(clr.rgb/clr.a, vec3(0.08, 0.05, 0.04), charMask)
+	col = mix(col, vec3(1.0, 0.65, 0.1), fireMask)
+	return vec4(col*clr.a, clr.a) * color
+}

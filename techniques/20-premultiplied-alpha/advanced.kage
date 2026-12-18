@@ -1,0 +1,27 @@
+//kage:unit pixels
+package main
+
+// Optional vertex shader for per-sprite batching without changing uniforms
+func Vertex(dstPos vec2, srcPos vec2, color vec4, custom vec4) (vec4, vec2, vec4, vec4) {
+	return vec4(dstPos, 0.0, 1.0), srcPos, color, custom
+}
+
+var Time float
+
+func Fragment(dstPos vec4, src0Pos vec2, color vec4, custom vec4) vec4 {
+	clr := imageSrc0UnsafeAt(src0Pos)
+	if clr.a == 0.0 {
+		return vec4(0.0)
+	}
+	uv := (src0Pos - imageSrc0Origin()) / imageSrc0Size()
+	scan := 0.6 + 0.4*sin(uv.y*40.0-Time*8.0)
+
+	// custom.rgb carries per-sprite hologram tint from Go vertices
+	holoTint := mix(vec3(0.2, 0.85, 1.0), custom.rgb, step(0.01, length(custom.rgb)))
+	lum := dot(clr.rgb/clr.a, vec3(0.299, 0.587, 0.114))
+
+	// Semi-transparent body + extra additive glow (RGB > Alpha creates additive bloom in premultiplied blending)
+	alpha := clr.a * 0.75 * scan
+	glow := holoTint * lum * 1.35 * clr.a
+	return vec4(glow, alpha) * color
+}

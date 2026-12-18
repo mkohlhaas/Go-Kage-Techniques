@@ -1,0 +1,22 @@
+//kage:unit pixels
+package main
+
+var Thickness float // e.g. 4.0 pixels
+
+func Fragment(dstPos vec4, src0Pos vec2, color vec4) vec4 {
+	clr := imageSrc0At(src0Pos)
+	maxAlpha := 0.0
+	for y := -4; y <= 4; y++ {
+		for x := -4; x <= 4; x++ {
+			off := vec2(float(x), float(y))
+			dist := length(off)
+			if dist <= Thickness {
+				w := 1.0 - (dist / max(Thickness, 0.01))
+				maxAlpha = max(maxAlpha, imageSrc0At(src0Pos+off).a*w)
+			}
+		}
+	}
+	glow := vec4(0.2, 0.85, 1.0, 1.0) * maxAlpha
+	// Composite original premultiplied sprite over the glow
+	return (clr + glow*(1.0-clr.a)) * color
+}

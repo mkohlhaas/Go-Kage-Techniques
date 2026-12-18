@@ -1,0 +1,16 @@
+//kage:unit pixels
+package main
+
+var Strength float // e.g. 0.0 to 12.0 pixels
+
+func Fragment(dstPos vec4, src0Pos vec2, color vec4) vec4 {
+	uv := (dstPos.xy - imageDstOrigin()) / imageDstSize()
+	dir := (uv - 0.5) * 2.0 // Stronger near edges, zero at screen center
+	offset := dir * Strength
+
+	r := imageSrc0At(src0Pos + offset).r
+	g := imageSrc0At(src0Pos).g
+	b := imageSrc0At(src0Pos - offset).b
+	a := imageSrc0At(src0Pos).a
+	return vec4(r, g, b, a) * color
+}

@@ -1,0 +1,33 @@
+//kage:unit pixels
+package main
+
+var LightPos vec3
+var LightColor vec3
+var LightRadius float
+
+func Fragment(dstPos vec4, src0Pos vec2, color vec4) vec4 {
+	albedo := imageSrc0UnsafeAt(src0Pos)
+	if albedo.a == 0.0 {
+		return vec4(0.0)
+	}
+	nSample := imageSrc1UnsafeAtFromSrc0Pos(src0Pos)
+	n := normalize(nSample.rgb*2.0 - 1.0)
+	gloss := nSample.a // Store shininess mask in normal map's alpha channel
+
+	delta := LightPos - vec3(dstPos.xy, 0.0)
+	dist := length(delta)
+	l := delta / max(dist, 0.001)
+	v := vec3(0.0, 0.0, 1.0) // Orthographic camera looks straight down +Z
+	h := normalize(l + v)
+
+	att := clamp(1.0-dist/max(LightRadius, 1.0), 0.0, 1.0)
+	att *= att
+
+	diff := max(dot(n, l), 0.0)
+	spec := pow(max(dot(n, h), 0.0), 32.0) * gloss * 0.85
+
+	base := albedo.rgb / albedo.a
+	ambient := base * vec3(0.10, 0.12, 0.18)
+	finalRGB := ambient + (base*diff + vec3(spec))*LightColor*att
+	return vec4(finalRGB*albedo.a, albedo.a) * color
+}

@@ -1,0 +1,10 @@
+//kage:unit pixels
+package main
+
+func Fragment(dstPos vec4, src0Pos vec2, color vec4) vec4 {
+	center := imageSrc0Origin() + imageSrc0Size()*0.5
+	a := 0.785398 // 45 degrees in radians
+	c, s := cos(a), sin(a)
+	p := mat2(c, -s, s, c) * (src0Pos - center)
+	return imageSrc0At(p+center) * color
+}

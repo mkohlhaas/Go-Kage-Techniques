@@ -1,0 +1,22 @@
+//kage:unit pixels
+package main
+
+var Time float
+
+func sdBox(p, b vec2) float {
+	d := abs(p) - b
+	return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0)
+}
+
+func Fragment(dstPos vec4, src0Pos vec2, color vec4) vec4 {
+	p := (dstPos.xy - imageDstOrigin()) - imageDstSize()*0.5
+	dCircle := length(p) - 65.0
+	dSquare := sdBox(p, vec2(55.0))
+	d := mix(dCircle, dSquare, sin(Time*2.0)*0.5+0.5)
+
+	glow := exp(-abs(d) * 0.12)
+	edge := 1.0 - smoothstep(0.0, 2.0, abs(d))
+	col := vec3(0.1, 0.8, 1.0)*glow + vec3(1.0)*edge
+	alpha := clamp(glow+edge, 0.0, 1.0)
+	return vec4(col*alpha, alpha) * color
+}

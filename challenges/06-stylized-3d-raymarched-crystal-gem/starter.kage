@@ -1,0 +1,16 @@
+//kage:unit pixels
+package main
+
+var Time float
+
+// Challenge 6: Stylized 3D Raymarched Crystal Gem
+// Goal: rotating faceted 3D crystal with specular glints, palette tint, and soft shadow.
+// Hints:
+// - Build a faceted SDF by intersecting planes (max of abs(dot(p,n)) - dist).
+// - Rotate with a mat2/mat3-style 2D rotation applied to p.xz/p.yz.
+// - Shade with diffuse + pow(max(dot(n,h),0),64) specular; add a ground shadow.
+
+func Fragment(dstPos vec4, src0Pos vec2, color vec4) vec4 {
+	// TODO: implement
+	return vec4(0, 0, 0, 1)
+}

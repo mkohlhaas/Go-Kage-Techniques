@@ -1,0 +1,22 @@
+//kage:unit pixels
+package main
+
+var Time float
+
+func palette(t float) vec3 {
+	a := vec3(0.5, 0.5, 0.5)
+	b := vec3(0.5, 0.5, 0.5)
+	c := vec3(1.0, 1.0, 1.0)
+	d := vec3(0.263, 0.416, 0.557)
+	return a + b*cos(6.2831853*(c*t+d))
+}
+
+func Fragment(dstPos vec4, src0Pos vec2, color vec4) vec4 {
+	size := imageDstSize()
+	uv := ((dstPos.xy - imageDstOrigin())*2.0 - size) / size.y
+	d := length(uv)
+	col := palette(d*1.5 - Time*0.5)
+	rings := sin(d*24.0 - Time*4.0)
+	col *= 0.6 + 0.4*smoothstep(-0.2, 0.2, rings)
+	return vec4(col, 1.0) * color
+}

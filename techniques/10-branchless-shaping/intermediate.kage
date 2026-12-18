@@ -1,0 +1,12 @@
+//kage:unit pixels
+package main
+
+var Time float
+
+func Fragment(dstPos vec4, src0Pos vec2, color vec4) vec4 {
+	uv := (dstPos.xy - imageDstOrigin()) / imageDstSize()
+	pos := fract(Time * 0.4)
+	band := smoothstep(pos-0.08, pos, uv.x) - smoothstep(pos, pos+0.08, uv.x)
+	col := mix(vec3(0.06, 0.08, 0.12), vec3(0.1, 0.9, 0.7), band)
+	return vec4(col, 1.0) * color
+}

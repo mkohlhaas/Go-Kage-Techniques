@@ -1,0 +1,17 @@
+//kage:unit pixels
+package main
+
+var Progress float // 0.0 to 1.0
+
+// Challenge 5: Shattered Ice / Lava Teleporter Dissolve
+// Goal: dissolve sprite along glowing Voronoi cracks with UV distortion near the frontier.
+// Hints:
+// - Combine f1 and (f2-f1) with a directional gradient for staggered shards.
+// - Offset src0Pos near the burn frontier before imageSrc0At().
+// - Use discard() for dissolved pixels and premultiply the result.
+
+func Fragment(dstPos vec4, src0Pos vec2, color vec4) vec4 {
+	clr := imageSrc0UnsafeAt(src0Pos)
+	// TODO: implement
+	return clr * color
+}

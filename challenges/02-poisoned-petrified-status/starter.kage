@@ -1,0 +1,17 @@
+//kage:unit pixels
+package main
+
+var Time float
+
+// Challenge 2: Poisoned / Petrified Status Effect
+// Goal: desaturate/tint a sprite, add pulsing inner rim glow, add crisp 1px outer outline.
+// Hints:
+// - Un-premultiply before luminance: rgb/alpha.
+// - Sample neighbors with imageSrc0At() to detect outer/inner edges.
+// - Re-multiply by alpha on output.
+
+func Fragment(dstPos vec4, src0Pos vec2, color vec4) vec4 {
+	clr := imageSrc0At(src0Pos)
+	// TODO: implement
+	return clr * color
+}

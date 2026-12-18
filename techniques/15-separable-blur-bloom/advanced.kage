@@ -1,0 +1,17 @@
+//kage:unit pixels
+package main
+
+var Threshold float // e.g. 0.75
+var Intensity float // e.g. 1.5
+
+func Fragment(dstPos vec4, src0Pos vec2, color vec4) vec4 {
+	clr := imageSrc0UnsafeAt(src0Pos)
+	if clr.a == 0.0 {
+		return vec4(0.0)
+	}
+	straight := clr.rgb / clr.a
+	brightness := dot(straight, vec3(0.2126, 0.7152, 0.0722))
+	knee := smoothstep(Threshold-0.1, Threshold+0.1, brightness)
+	bloom := straight * knee * Intensity * clr.a
+	return vec4(bloom, clr.a*knee) * color
+}

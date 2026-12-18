@@ -1,0 +1,14 @@
+//kage:unit pixels
+package main
+
+var Time float
+
+func Fragment(dstPos vec4, src0Pos vec2, color vec4) vec4 {
+	uv := (src0Pos - imageSrc0Origin()) / imageSrc0Size()
+	flowUV := fract(uv*1.5 + vec2(Time*0.08, -Time*0.12))
+	flowPos := imageSrc1Origin() + flowUV*imageSrc1Size()
+
+	// Remap RG from [0, 1] to [-1, 1] displacement vector
+	disp := (imageSrc1UnsafeAt(flowPos).rg*2.0 - 1.0) * 6.0
+	return imageSrc0At(src0Pos+disp) * color
+}

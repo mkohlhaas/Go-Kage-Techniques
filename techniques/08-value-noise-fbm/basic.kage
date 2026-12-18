@@ -1,0 +1,16 @@
+//kage:unit pixels
+package main
+
+func hash(p vec2) float { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453) }
+
+func noise(p vec2) float {
+	i, f := floor(p), fract(p)
+	u := f * f * (3.0 - 2.0*f)
+	return mix(mix(hash(i), hash(i+vec2(1, 0)), u.x),
+		mix(hash(i+vec2(0, 1)), hash(i+vec2(1, 1)), u.x), u.y)
+}
+
+func Fragment(dstPos vec4, src0Pos vec2, color vec4) vec4 {
+	uv := (dstPos.xy - imageDstOrigin()) * 0.03
+	return vec4(vec3(noise(uv)), 1.0) * color
+}

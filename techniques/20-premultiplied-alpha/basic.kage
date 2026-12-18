@@ -1,0 +1,12 @@
+//kage:unit pixels
+package main
+
+func Fragment(dstPos vec4, src0Pos vec2, color vec4) vec4 {
+	clr := imageSrc0UnsafeAt(src0Pos)
+	if clr.a == 0.0 {
+		return vec4(0.0)
+	}
+	straight := clr.rgb / clr.a
+	inverted := vec3(1.0) - straight
+	return vec4(inverted*clr.a, clr.a) * color
+}

@@ -1,0 +1,44 @@
+//kage:unit pixels
+package main
+
+var Time float
+var Cursor vec2
+
+// Challenge 4: Interactive Torchlit Dungeon Wall
+// Solution: normal-mapped point light at Cursor with procedural flicker.
+// imageSrc0 = albedo sprite, imageSrc1 = normal map (harness auto-binds).
+
+func flicker(t float) float {
+	return 0.88 + 0.08*sin(t*13.0) + 0.04*cos(t*29.0)
+}
+
+func Fragment(dstPos vec4, src0Pos vec2, color vec4) vec4 {
+	albedo := imageSrc0UnsafeAt(src0Pos)
+	if albedo.a == 0.0 {
+		return vec4(0.0)
+	}
+
+	nSample := imageSrc1UnsafeAtFromSrc0Pos(src0Pos)
+	n := normalize(nSample.rgb*2.0 - 1.0)
+
+	flk := flicker(Time)
+	lightPos := vec3(Cursor, 45.0) // Z gives the light height above the 2D plane
+	delta := lightPos - vec3(dstPos.xy, 0.0)
+	dist := length(delta)
+	l := delta / max(dist, 0.001)
+	h := normalize(l + vec3(0.0, 0.0, 1.0))
+
+	radius := 260.0 * flk
+	att := clamp(1.0-dist/radius, 0.0, 1.0)
+	att *= att
+
+	diff := max(dot(n, l), 0.0)
+	spec := pow(max(dot(n, h), 0.0), 24.0) * 0.45
+
+	base := albedo.rgb / albedo.a
+	ambient := base * vec3(0.08, 0.11, 0.22)
+	torchCol := vec3(1.0, 0.58, 0.22) * flk
+
+	lit := ambient + (base*diff+vec3(spec))*torchCol*att
+	return vec4(lit*albedo.a, albedo.a) * color
+}

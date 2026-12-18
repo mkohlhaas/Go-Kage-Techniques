@@ -1,0 +1,21 @@
+//kage:unit pixels
+package main
+
+var Time float
+
+func Fragment(dstPos vec4, src0Pos vec2, color vec4) vec4 {
+	size := imageDstSize()
+	uv := ((dstPos.xy - imageDstOrigin())*2.0 - size) / size.y
+
+	r := length(uv)
+	a := atan2(uv.y, uv.x)
+	sides := 8.0
+	tau := 6.2831853
+	a = mod(a, tau/sides)
+	a = abs(a - tau/(sides*2.0)) // Mirror fold inside wedge
+
+	p := vec2(cos(a), sin(a))*r - vec2(0.4+0.15*sin(Time), 0.0)
+	ring := 1.0 - smoothstep(0.01, 0.03, abs(length(p)-0.25))
+	col := vec3(0.4+0.6*cos(r*6.0-Time*2.0), 0.5, 0.9) * ring
+	return vec4(col, ring) * color
+}

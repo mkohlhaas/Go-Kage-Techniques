@@ -1,0 +1,64 @@
+//kage:unit pixels
+package main
+
+var Time float
+
+func sdTorus(p vec3, t vec2) float {
+	q := vec2(length(p.xz)-t.x, p.y)
+	return length(q) - t.y
+}
+
+func smin(a, b, k float) float {
+	h := clamp(0.5+0.5*(b-a)/k, 0.0, 1.0)
+	return mix(b, a, h) - k*h*(1.0-h)
+}
+
+func mapScene(p vec3) float {
+	c, s := cos(Time), sin(Time)
+	q := p - vec3(0.0, 0.2, 0.0)
+	q.yz = mat2(c, -s, s, c) * q.yz
+	torus := sdTorus(q, vec2(0.75, 0.25))
+	ground := p.y + 0.9
+	return smin(torus, ground, 0.35)
+}
+
+func calcNormal(p vec3) vec3 {
+	e := vec2(0.001, 0.0)
+	return normalize(vec3(
+		mapScene(p+e.xyy)-mapScene(p-e.xyy),
+		mapScene(p+e.yxy)-mapScene(p-e.yxy),
+		mapScene(p+e.yyx)-mapScene(p-e.yyx),
+	))
+}
+
+func Fragment(dstPos vec4, src0Pos vec2, color vec4) vec4 {
+	size := imageDstSize()
+	uv := ((dstPos.xy - imageDstOrigin())*2.0 - size) / size.y
+	ro, rd := vec3(0.0, 0.5, -3.2), normalize(vec3(uv, 1.6))
+
+	t := 0.0
+	steps := 0
+	for i := 0; i < 64; i++ {
+		steps = i
+		d := mapScene(ro + rd*t)
+		if d < 0.001 || t > 12.0 {
+			break
+		}
+		t += d
+	}
+
+	if t <= 12.0 {
+		p := ro + rd*t
+		n := calcNormal(p)
+		lightDir := normalize(vec3(1.2, 1.8, -1.5))
+		halfVec := normalize(lightDir - rd)
+
+		diff := max(dot(n, lightDir), 0.0)
+		spec := pow(max(dot(n, halfVec), 0.0), 32.0)
+		ao := 1.0 - float(steps)/64.0
+
+		col := (vec3(0.2, 0.65, 0.95)*diff + vec3(1.0)*spec*0.6 + vec3(0.05, 0.08, 0.15)) * ao
+		return vec4(col, 1.0) * color
+	}
+	return vec4(0.04, 0.05, 0.08, 1.0) * color
+}

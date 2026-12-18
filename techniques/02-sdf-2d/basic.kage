@@ -1,0 +1,9 @@
+//kage:unit pixels
+package main
+
+func Fragment(dstPos vec4, src0Pos vec2, color vec4) vec4 {
+	p := (dstPos.xy - imageDstOrigin()) - imageDstSize()*0.5
+	d := length(p) - 60.0
+	fill := 1.0 - smoothstep(-1.0, 1.0, d)
+	return vec4(vec3(0.9, 0.3, 0.4)*fill, fill) * color
+}

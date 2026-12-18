@@ -1,0 +1,18 @@
+//kage:unit pixels
+package main
+
+var Time float
+var Cursor vec2
+
+// Challenge 4: Interactive Torchlit Dungeon Wall
+// Goal: normal-mapped sprite lit by a flickering torch at Cursor, warm highlights, cool shadows.
+// Hints:
+// - Modulate LightRadius/LightColor over Time with noise for flicker.
+// - LightPos needs Z height, e.g. vec3(Cursor, 35.0).
+// - Sample albedo from imageSrc0 and normal from imageSrc1.
+
+func Fragment(dstPos vec4, src0Pos vec2, color vec4) vec4 {
+	albedo := imageSrc0UnsafeAt(src0Pos)
+	// TODO: implement
+	return albedo * color
+}

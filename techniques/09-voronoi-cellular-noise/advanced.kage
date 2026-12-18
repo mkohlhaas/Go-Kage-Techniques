@@ -1,0 +1,32 @@
+//kage:unit pixels
+package main
+
+var Time float
+
+func hash2(p vec2) vec2 {
+	return fract(sin(vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)))) * 43758.5453)
+}
+
+func Fragment(dstPos vec4, src0Pos vec2, color vec4) vec4 {
+	uv := (dstPos.xy - imageDstOrigin()) * 0.025
+	n, f := floor(uv), fract(uv)
+	f1, f2 := 8.0, 8.0
+	for y := -1; y <= 1; y++ {
+		for x := -1; x <= 1; x++ {
+			neighbor := vec2(float(x), float(y))
+			pt := hash2(n + neighbor)
+			d := length(neighbor + pt - f)
+			if d < f1 {
+				f2 = f1
+				f1 = d
+			} else if d < f2 {
+				f2 = d
+			}
+		}
+	}
+	edge := f2 - f1
+	pulse := 0.06 + 0.03*sin(Time*3.0)
+	crack := 1.0 - smoothstep(0.0, pulse, edge)
+	col := mix(vec3(0.14, 0.13, 0.15), vec3(1.0, 0.38, 0.05)*1.5, crack)
+	return vec4(col, 1.0) * color
+}

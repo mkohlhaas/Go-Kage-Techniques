@@ -1,0 +1,19 @@
+//kage:unit pixels
+package main
+
+var NightFactor float // 0.0 = Day, 1.0 = Midnight
+
+func Fragment(dstPos vec4, src0Pos vec2, color vec4) vec4 {
+	clr := imageSrc0UnsafeAt(src0Pos)
+	if clr.a == 0.0 {
+		return vec4(0.0)
+	}
+	rgb := clr.rgb / clr.a
+	lum := dot(rgb, vec3(0.299, 0.587, 0.114))
+
+	// Desaturate and tint shadows deep indigo while keeping bright highlights warm
+	desat := mix(rgb, vec3(lum), 0.45)
+	nightTint := desat * vec3(0.32, 0.42, 0.78)
+	finalRGB := mix(rgb, nightTint, NightFactor)
+	return vec4(finalRGB*clr.a, clr.a) * color
+}
